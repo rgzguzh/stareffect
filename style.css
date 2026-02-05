@@ -1,16 +1,10 @@
-/* --- GRUNDEINSTELLUNGEN --- */
-:root {
-    --bg-color: #000000;
-    --star-color: #e0e0e0; /* Silber/Weiß */
-    --accent-color: #007AFF;
-}
-
+/* --- GRUNDLAGEN --- */
 body {
     margin: 0;
     padding: 0;
-    background-color: var(--bg-color);
+    background-color: #000;
     color: white;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: system-ui, -apple-system, sans-serif;
     height: 100vh;
     width: 100vw;
     overflow: hidden;
@@ -19,131 +13,76 @@ body {
     align-items: center;
 }
 
-/* --- VIDEO CONTAINER --- */
-#video-container {
+/* --- VIDEO (Hintergrund) --- */
+#video-wrapper {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    z-index: 1;
-    visibility: hidden;
-    opacity: 0;
-    transition: opacity 0.1s; /* Sehr schneller Fade-in */
+    z-index: 1; /* Ganz unten */
 }
 
 video {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Video füllt den ganzen Bildschirm */
+    object-fit: cover;
 }
 
-/* --- INTRO LAYER (Schwarz) --- */
-#intro-layer {
+/* --- OVERLAY (Schwarzer Vorhang mit Loch) --- */
+#overlay-layer {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: #000;
-    z-index: 100;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    pointer-events: none;
+    z-index: 10; /* Über dem Video */
+    pointer-events: none; /* Klicks gehen durch */
+    display: block; /* Wird später per JS ausgeblendet */
 }
 
-/* --- DER STERN --- */
-.star-wrapper {
-    width: 120px;
-    height: 120px;
-    opacity: 0; /* Startet unsichtbar */
+/* Wir setzen den Drehpunkt für das Loch genau in die Mitte (50, 50 bei 100x100 Viewbox) */
+#star-hole-group {
+    transform-origin: 50px 50px;
+    transform: scale(0); /* Startet geschlossen (Alles Schwarz) */
 }
 
-.star-svg {
-    width: 100%;
-    height: 100%;
-    fill: var(--star-color);
-    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.5));
-}
-
-/* --- DIE ANIMATION --- */
-/* Diese Klasse wird per JS hinzugefügt */
-.animate-star {
-    animation: capCutPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-/* 
-   Keyframes Erklärung:
-   0%: Klein & gedreht (-90°)
-   50%: Übergröße (1.5x) & fast gerade (Pop-Effekt)
-   100%: Wieder winzig (0) & weiter gedreht (90°)
-*/
-@keyframes capCutPop {
-    0% {
-        opacity: 0;
-        transform: scale(0) rotate(-90deg);
-    }
-    20% {
-        opacity: 1;
-    }
-    50% {
-        transform: scale(1.5) rotate(-10deg);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(0) rotate(90deg);
-    }
-}
-
-/* --- UI DESIGN (Modern) --- */
+/* --- UI --- */
 #ui-panel {
-    z-index: 200;
+    z-index: 100;
     position: relative;
     text-align: center;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    padding: 40px;
-    border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    width: 80%;
-    max-width: 350px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-}
-
-h1 {
-    font-size: 24px;
-    margin: 0 0 10px 0;
-    font-weight: 700;
-}
-
-p {
-    font-size: 14px;
-    color: #aaa;
-    margin-bottom: 30px;
+    background: rgba(20, 20, 20, 0.9);
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid #333;
 }
 
 .upload-btn {
-    background-color: white;
-    color: black;
-    padding: 15px 30px;
+    display: block;
+    background: #fff;
+    color: #000;
+    padding: 12px 24px;
     border-radius: 50px;
     font-weight: bold;
+    margin: 10px auto;
     cursor: pointer;
-    display: inline-block;
-    transition: transform 0.1s;
 }
 
-.upload-btn:active {
-    transform: scale(0.95);
-}
+input[type="file"] { display: none; }
 
-input[type="file"] {
+.hidden-btn {
     display: none;
+    margin-top: 10px;
+    background: #007AFF;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
 }
 
-/* --- REPLAY BUTTON --- */
 #replay-btn {
     position: absolute;
     bottom: 30px;
@@ -151,12 +90,42 @@ input[type="file"] {
     z-index: 50;
     width: 50px;
     height: 50px;
-    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
     border: none;
-    background: rgba(255, 255, 255, 0.2);
     color: white;
+    border-radius: 50%;
     font-size: 24px;
+    display: none;
     cursor: pointer;
-    backdrop-filter: blur(5px);
-    display: none; /* Erst unsichtbar */
+}
+
+/* --- ANIMATION --- */
+
+/* Diese Klasse startet die Bewegung des Lochs */
+.animate-hole {
+    animation: starReveal 1.0s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 
+   Ablauf:
+   0%:   Loch zu (Scale 0) -> Screen Schwarz
+   35%:  Loch Groß (Scale 1.8) -> Man sieht viel Video
+   100%: Loch zu (Scale 0) -> Screen Schwarz (Dann Schnitt)
+*/
+@keyframes starReveal {
+    0% {
+        transform: scale(0) rotate(-90deg);
+    }
+    35% {
+        transform: scale(1.8) rotate(-10deg);
+    }
+    50% {
+        transform: scale(1.0) rotate(0deg);
+    }
+    85% {
+        transform: scale(1.0) rotate(0deg);
+    }
+    100% {
+        transform: scale(0) rotate(180deg);
+    }
 }
