@@ -3,44 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CapCut Star Effect</title>
-    <!-- Verknüpfung zur CSS Datei -->
+    <title>CapCut Star Effekt</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- UI Panel (Upload Bereich) -->
+    <!-- Upload & Start UI -->
     <div id="ui-panel">
-        <h1>✨ Star Intro Maker</h1>
-        <p>Lade dein Video hoch. Der Effekt wird automatisch erstellt.</p>
+        <h1>✨ CapCut Intro</h1>
+        <p>Der "Stern-Loch" Effekt.</p>
         
-        <div class="upload-container">
-            <label for="video-upload" class="upload-btn">
-                Video auswählen
-            </label>
-            <input type="file" id="video-upload" accept="video/*">
-        </div>
+        <label for="video-upload" class="upload-btn">
+            Video auswählen
+        </label>
+        <input type="file" id="video-upload" accept="video/*">
+        
+        <button id="start-btn" class="hidden-btn">▶ Effekt starten</button>
     </div>
 
-    <!-- Der Stern Layer (Animation) -->
-    <div id="intro-layer">
-        <div class="star-wrapper" id="star-element">
-            <!-- Die exakte 5-Zacken Stern Form -->
-            <svg class="star-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
-            </svg>
-        </div>
+    <!-- Die Maske (Schwarzer Layer mit Stern-Loch) -->
+    <!-- z-index: 10 (Liegt ÜBER dem Video) -->
+    <svg id="overlay-layer" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
+        <defs>
+            <!-- Die Maske definieren -->
+            <mask id="star-mask">
+                <!-- 1. Alles Weiß = Sichtbar (Der schwarze Hintergrund) -->
+                <rect x="-50%" y="-50%" width="200%" height="200%" fill="white" />
+                
+                <!-- 2. Der Stern ist Schwarz = Unsichtbar (Das Loch, durch das man das Video sieht) -->
+                <!-- Wir gruppieren den Stern (<g>), um ihn zu animieren -->
+                <g id="star-hole-group">
+                    <path d="M50 65 L70 78 L64 55 L82 39 L59 38 L50 15 L41 38 L18 39 L36 55 L30 78 Z" fill="black" />
+                </g>
+            </mask>
+        </defs>
+
+        <!-- Das Rechteck, das den Screen schwarz macht, angewendet mit der Maske -->
+        <rect x="0" y="0" width="100" height="100" fill="black" mask="url(#star-mask)" />
+    </svg>
+
+    <!-- Das Video (Liegt DARUNTER) -->
+    <!-- z-index: 1 -->
+    <div id="video-wrapper">
+        <video id="main-video" playsinline webkit-playsinline loop muted></video>
     </div>
 
-    <!-- Video Player -->
-    <div id="video-container">
-        <video id="main-video" playsinline webkit-playsinline></video>
-    </div>
-
-    <!-- Replay Button (unten rechts) -->
+    <!-- Replay Button -->
     <button id="replay-btn">↺</button>
 
-    <!-- Verknüpfung zur JS Datei -->
     <script src="script.js"></script>
 </body>
 </html>
