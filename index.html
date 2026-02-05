@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CapCut Star Effect</title>
+    <!-- Verknüpfung zur CSS Datei -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- UI Panel (Upload Bereich) -->
+    <div id="ui-panel">
+        <h1>✨ Star Intro Maker</h1>
+        <p>Lade dein Video hoch. Der Effekt wird automatisch erstellt.</p>
+        
+        <div class="upload-container">
+            <label for="video-upload" class="upload-btn">
+                Video auswählen
+            </label>
+            <input type="file" id="video-upload" accept="video/*">
+        </div>
+    </div>
+
+    <!-- Der Stern Layer (Animation) -->
+    <div id="intro-layer">
+        <div class="star-wrapper" id="star-element">
+            <!-- Die exakte 5-Zacken Stern Form -->
+            <svg class="star-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Video Player -->
+    <div id="video-container">
+        <video id="main-video" playsinline webkit-playsinline></video>
+    </div>
+
+    <!-- Replay Button (unten rechts) -->
+    <button id="replay-btn">↺</button>
+
+    <!-- Verknüpfung zur JS Datei -->
+    <script src="script.js"></script>
+</body>
+</html>
