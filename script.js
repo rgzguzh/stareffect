@@ -1,86 +1,75 @@
 document.addEventListener('DOMContentLoaded', () => {
-    
-    // Elemente holen
     const videoUpload = document.getElementById('video-upload');
     const mainVideo = document.getElementById('main-video');
-    const videoContainer = document.getElementById('video-container');
-    const introLayer = document.getElementById('intro-layer');
-    const starElement = document.getElementById('star-element');
+    const overlayLayer = document.getElementById('overlay-layer');
+    const starHoleGroup = document.getElementById('star-hole-group');
     const uiPanel = document.getElementById('ui-panel');
+    const startBtn = document.getElementById('start-btn');
     const replayBtn = document.getElementById('replay-btn');
 
-    // Wenn ein Video ausgewählt wird
-    videoUpload.addEventListener('change', function(event) {
-        const file = event.target.files[0];
-        
+    // 1. Datei hochladen
+    videoUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
         if (file) {
-            // Video URL erstellen
-            const fileURL = URL.createObjectURL(file);
-            mainVideo.src = fileURL;
+            const url = URL.createObjectURL(file);
+            mainVideo.src = url;
             mainVideo.load();
-
-            // Warten bis Video bereit ist, dann starten
-            mainVideo.oncanplaythrough = () => {
-                // UI ausblenden
-                uiPanel.style.display = 'none';
-                startStarSequence();
-                
-                // Event Listener entfernen (damit er nicht doppelt feuert)
-                mainVideo.oncanplaythrough = null;
-            };
+            
+            // Button anzeigen
+            document.querySelector('.upload-btn').style.display = 'none';
+            startBtn.style.display = 'block';
+            startBtn.textContent = "Starten";
         }
     });
 
-    // Replay Button Klick
-    replayBtn.addEventListener('click', () => {
-        replayBtn.style.display = 'none';
-        mainVideo.pause();
-        mainVideo.currentTime = 0;
-        
-        // Zurück zum schwarzen Screen
-        videoContainer.style.opacity = '0';
-        videoContainer.style.visibility = 'hidden';
-        introLayer.style.display = 'flex';
-        
-        // Kurzer Delay bevor Animation neu startet
-        setTimeout(startStarSequence, 100);
+    // 2. Start Button Klick
+    startBtn.addEventListener('click', () => {
+        uiPanel.style.display = 'none';
+        runSequence();
     });
 
-    function startStarSequence() {
-        // Reset Animation Klasse
-        starElement.classList.remove('animate-star');
-        void starElement.offsetWidth; // Trigger Reflow (wichtig für Neustart der Animation)
+    // 3. Replay
+    replayBtn.addEventListener('click', () => {
+        replayBtn.style.display = 'none';
         
-        // 1. Animation starten
-        starElement.classList.add('animate-star');
-
-        // 2. TIMING: Das Video muss exakt starten, wenn der Stern weg ist.
-        // Die CSS Animation dauert 0.8s (800ms).
-        // Wir schneiden bei 750ms hart auf das Video.
+        // Reset: Overlay wieder schwarz machen
+        overlayLayer.style.display = 'block';
+        starHoleGroup.classList.remove('animate-hole');
         
-        setTimeout(() => {
-            playVideoContent();
-        }, 750);
-    }
+        // Video stoppen und zurücksetzen
+        mainVideo.pause();
+        mainVideo.currentTime = 0;
 
-    function playVideoContent() {
+        setTimeout(runSequence, 100);
+    });
+
+    function runSequence() {
+        // Video starten (läuft im Hintergrund unter dem schwarzen Layer)
+        mainVideo.muted = false; // Ton an (falls Browser erlaubt)
+        
         mainVideo.play().then(() => {
-            // Video anzeigen
-            introLayer.style.display = 'none';
-            videoContainer.style.visibility = 'visible';
-            videoContainer.style.opacity = '1';
-            
-            // Replay Button zeigen
-            replayBtn.style.display = 'block';
-        }).catch(error => {
-            console.log("Autoplay blockiert:", error);
-            // Fallback falls Browser Autoplay blockiert (z.B. Energiesparmodus)
+            // Wenn Video läuft, Animation starten
+            triggerAnimation();
+        }).catch(err => {
+            console.log("Autoplay Fehler, starte Muted:", err);
             mainVideo.muted = true;
             mainVideo.play();
-            introLayer.style.display = 'none';
-            videoContainer.style.visibility = 'visible';
-            videoContainer.style.opacity = '1';
-            replayBtn.style.display = 'block';
+            triggerAnimation();
         });
+    }
+
+    function triggerAnimation() {
+        // Animation auf das Stern-LOCH anwenden
+        starHoleGroup.classList.add('animate-hole');
+
+        // TIMING:
+        // Die CSS Animation dauert 1.0 Sekunden.
+        // Bei 100% ist das Loch wieder zu (Scale 0) -> Screen ist kurz schwarz.
+        // GENAU dann schalten wir den schwarzen Layer komplett aus.
+        
+        setTimeout(() => {
+            overlayLayer.style.display = 'none'; // SCHNITT: Overlay weg
+            replayBtn.style.display = 'block';
+        }, 950); // Kurz vor Ende (1000ms), damit kein schwarzer Blitz entsteht
     }
 });
